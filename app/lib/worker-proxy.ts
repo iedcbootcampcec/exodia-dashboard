@@ -6,7 +6,15 @@ export async function proxyGet(request: Request, operation: string) {
     const query = new URL(request.url).searchParams;
     for (const key of query.keys())
       if (
-        !["cursor", "limit", "status", "stack", "search", "kind"].includes(key)
+        ![
+          "cursor",
+          "limit",
+          "status",
+          "stack",
+          "search",
+          "kind",
+          "day",
+        ].includes(key)
       )
         throw new ApiError(400, "Unsupported query parameter.");
     if (query.toString().length > 2000)

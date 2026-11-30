@@ -1,0 +1,51 @@
+.selector {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+}
+.selector legend {
+  float: left;
+  margin-right: 10px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.selector label {
+  position: relative;
+  cursor: pointer;
+}
+.selector input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.selector span {
+  display: block;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.selector input:checked + span {
+  color: var(--color-background);
+  border-color: var(--color-lavender);
+  background: var(--color-lavender);
+}
+.selector input:focus-visible + span {
+  outline: 2px solid var(--color-peach);
+  outline-offset: 3px;
+}
+.selector:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 600px) {
+  .selector {
+    flex-basis: 100%;
+  }
+}

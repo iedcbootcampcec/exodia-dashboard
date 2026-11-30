@@ -1,4 +1,5 @@
 import type { Registration, Snapshot } from "@/app/lib/domain";
+import { isEventDay } from "@/app/lib/domain";
 const statuses = [
   "confirmed",
   "pending_payment",
@@ -14,6 +15,20 @@ export function assertRegistration(
   value: unknown,
 ): asserts value is Registration {
   record(value);
+  record(value.checkIns);
+  for (const day of [1, 2]) {
+    const time = value.checkIns[day];
+    if (
+      time !== null &&
+      (typeof time !== "number" || !Number.isInteger(time) || time <= 0)
+    )
+      throw new Error("Invalid daily arrival.");
+  }
+  if (
+    !isEventDay(value.eventDay) ||
+    value.checkedInAt !== value.checkIns[value.eventDay]
+  )
+    throw new Error("Invalid attendance day.");
   for (const key of [
     "id",
     "reference",
@@ -55,13 +70,22 @@ export function assertSnapshot(value: unknown): asserts value is Snapshot {
     !["live", "test"].includes(String(value.paymentMode)) ||
     typeof value.updatedAt !== "number" ||
     !Array.isArray(value.registrations) ||
-    !Array.isArray(value.stacks)
+    !Array.isArray(value.stacks) ||
+    !isEventDay(value.eventDay) ||
+    !Array.isArray(value.eventDays) ||
+    value.eventDays.length !== 2 ||
+    value.eventDays[0] !== 1 ||
+    value.eventDays[1] !== 2
   )
     throw new Error("Invalid snapshot.");
   const ids = new Set<string>();
   for (const row of value.registrations) {
     assertRegistration(row);
-    if (row.paymentMode !== value.paymentMode || ids.has(row.id))
+    if (
+      row.paymentMode !== value.paymentMode ||
+      row.eventDay !== value.eventDay ||
+      ids.has(row.id)
+    )
       throw new Error("Inconsistent snapshot.");
     ids.add(row.id);
   }

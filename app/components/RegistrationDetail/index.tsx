@@ -21,7 +21,7 @@ import { useDashboard } from "@/app/components/DashboardProvider";
 import { dateTime, initials, money } from "@/app/lib/domain";
 import styles from "./RegistrationDetail.module.css";
 export default function RegistrationDetail({ id }: { id: string }) {
-  const { data, loading, error } = useDashboard();
+  const { data, loading, error, eventDay } = useDashboard();
   const [copied, setCopied] = useState(false),
     [copyError, setCopyError] = useState(false);
   if (!data)
@@ -153,7 +153,7 @@ export default function RegistrationDetail({ id }: { id: string }) {
         <section className={`${ui.panel} ${styles.card}`}>
           <h2>
             <ShieldCheck size={17} />
-            Gate status
+            Gate status · Day {eventDay}
           </h2>
           <div className={styles.gateState}>
             <StatusBadge
@@ -167,6 +167,18 @@ export default function RegistrationDetail({ id }: { id: string }) {
                   : "Payment must be confirmed before admission."}
             </p>
           </div>
+          <dl>
+            {([1, 2] as const).map((day) => (
+              <div key={day}>
+                <dt>Day {day} check-in</dt>
+                <dd>
+                  {row.checkIns[day] === null
+                    ? "Not checked in"
+                    : `${dateTime(row.checkIns[day])} IST`}
+                </dd>
+              </div>
+            ))}
+          </dl>
           {error && (
             <p className={styles.stale}>
               This information may be out of date. Refresh before admitting.

@@ -18,7 +18,7 @@ import { useDashboard } from "@/app/components/DashboardProvider";
 import { money, summarize } from "@/app/lib/domain";
 import styles from "./Overview.module.css";
 export default function Overview() {
-  const { data, loading } = useDashboard();
+  const { data, loading, eventDay } = useDashboard();
   const summary = summarize(data?.registrations ?? []);
   const ready = !!data;
   const percentage = summary.confirmed
@@ -53,7 +53,7 @@ export default function Overview() {
       href: "/payments",
     },
     {
-      label: "Checked in",
+      label: `Checked in · Day ${eventDay}`,
       value: String(summary.arrived).padStart(2, "0"),
       caption: `${summary.confirmed - summary.arrived} participants to welcome`,
       icon: ScanLine,
@@ -211,8 +211,8 @@ export default function Overview() {
         </section>
         <section className={ui.panel}>
           <PanelHeader
-            title="The welcome count"
-            caption="From registered to right here."
+            title={`The welcome count · Day ${eventDay}`}
+            caption="Attendance is recorded separately for each event day."
           />
           <div className={styles.donutWrap}>
             <div

@@ -1,4 +1,9 @@
 export type PaymentMode = "test" | "live";
+export type EventDay = 1 | 2;
+export const eventDays = [1, 2] as const;
+export function isEventDay(value: unknown): value is EventDay {
+  return value === 1 || value === 2;
+}
 export type RegistrationStatus =
   "confirmed" | "pending_payment" | "expired" | "paid_exception" | "refunded";
 export type Registration = {
@@ -22,6 +27,8 @@ export type Registration = {
   confirmedAt: number | null;
   holdExpires: number;
   checkedInAt: number | null;
+  checkIns: Record<EventDay, number | null>;
+  eventDay: EventDay;
   emailVerified: boolean;
   ticketEmailStatus: string | null;
 };
@@ -38,7 +45,12 @@ export type Snapshot = {
   updatedAt: number;
   paymentMode: PaymentMode;
   preview: boolean;
+  eventDay: EventDay;
+  eventDays: readonly EventDay[];
 };
+export function forEventDay(row: Registration, day: EventDay): Registration {
+  return { ...row, eventDay: day, checkedInAt: row.checkIns[day] };
+}
 export const statusLabels: Record<RegistrationStatus, string> = {
   confirmed: "Confirmed",
   pending_payment: "Pending payment",
@@ -169,7 +181,8 @@ export function makeCsv(rows: Registration[], kind: string) {
         ] as [string, (r: Registration) => unknown][])),
     ["Payment mode", (r) => r.paymentMode],
     ["Registered (IST)", (r) => dateTime(r.createdAt)],
-    ["Check-in (IST)", (r) => dateTime(r.checkedInAt)],
+    ["Day 1 check-in (IST)", (r) => dateTime(r.checkIns[1])],
+    ["Day 2 check-in (IST)", (r) => dateTime(r.checkIns[2])],
   ];
   return (
     "\uFEFF" +

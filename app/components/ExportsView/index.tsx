@@ -43,7 +43,8 @@ const exports = [
   {
     id: "attendance",
     title: "Attendance",
-    caption: "Confirmed participants and arrival times for your gate desk.",
+    caption:
+      "Confirmed participants with separate Day 1 and Day 2 arrival times.",
     icon: ScanLine,
   },
   {

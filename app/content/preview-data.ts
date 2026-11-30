@@ -74,6 +74,11 @@ export function createPreview(): Snapshot {
           status === "pending_payment" ? anchor + 300 : createdAt + 600,
         checkedInAt:
           status === "confirmed" && i % 4 === 0 ? anchor - i * 60 : null,
+        checkIns: {
+          1: status === "confirmed" && i % 4 === 0 ? anchor - i * 60 : null,
+          2: status === "confirmed" && i % 8 === 0 ? anchor - i * 30 : null,
+        },
+        eventDay: 1,
         emailVerified: true,
         ticketEmailStatus: status === "confirmed" ? "sent" : null,
       };
@@ -93,5 +98,7 @@ export function createPreview(): Snapshot {
     updatedAt: anchor,
     paymentMode: "test",
     preview: true,
+    eventDay: 1,
+    eventDays: [1, 2],
   };
 }

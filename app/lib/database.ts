@@ -2,6 +2,7 @@ import "server-only";
 import { dataMode } from "@/app/lib/config";
 import { assertRegistration, assertSnapshot } from "@/app/lib/contracts";
 import type { Registration, Snapshot } from "@/app/lib/domain";
+import { forEventDay, type EventDay } from "@/app/lib/domain";
 import { ApiError } from "@/app/lib/http";
 import { createPreview } from "@/app/content/preview-data";
 
@@ -92,12 +93,22 @@ async function workerJson(
     );
   }
 }
-export async function snapshot(): Promise<Snapshot> {
+export async function snapshot(day: EventDay = 1): Promise<Snapshot> {
   if (dataMode() === "preview")
-    return { ...preview(), updatedAt: Math.floor(Date.now() / 1000) };
-  const result = await workerJson("/api/admin/snapshot");
+    return {
+      ...preview(),
+      eventDay: day,
+      registrations: preview().registrations.map((row) =>
+        forEventDay(row, day),
+      ),
+      updatedAt: Math.floor(Date.now() / 1000),
+    };
+  const result = await workerJson(
+    `/api/admin/snapshot${day === 1 ? "" : "?day=" + day}`,
+  );
   try {
     assertSnapshot(result);
+    if (result.eventDay !== day) throw new Error();
   } catch {
     throw new ApiError(
       502,
@@ -106,14 +117,18 @@ export async function snapshot(): Promise<Snapshot> {
   }
   return result;
 }
-export async function validateTicket(input: string): Promise<Registration> {
+export async function validateTicket(
+  input: string,
+  day: EventDay,
+): Promise<Registration> {
   if (dataMode() !== "preview") {
     const result = await workerJson("/api/admin/tickets/validate", {
       method: "POST",
-      body: JSON.stringify({ ticket: input }),
+      body: JSON.stringify({ ticket: input, day }),
     });
     try {
       assertRegistration(result);
+      if (result.eventDay !== day) throw new Error();
     } catch {
       throw new ApiError(
         502,
@@ -132,9 +147,12 @@ export async function validateTicket(input: string): Promise<Registration> {
     );
   if (row.status !== "confirmed")
     throw new ApiError(409, "This registration is not confirmed.");
-  return row;
+  return forEventDay(row, day);
 }
-export async function checkIn(id: string): Promise<Registration> {
+export async function checkIn(
+  id: string,
+  day: EventDay,
+): Promise<Registration> {
   if (
     !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)
   )
@@ -142,11 +160,16 @@ export async function checkIn(id: string): Promise<Registration> {
   if (dataMode() !== "preview") {
     const result = await workerJson("/api/admin/check-in", {
       method: "POST",
-      body: JSON.stringify({ registrationId: id }),
+      body: JSON.stringify({ registrationId: id, day }),
     });
     try {
       assertRegistration(result);
-      if (result.id !== id || result.checkedInAt === null) throw new Error();
+      if (
+        result.id !== id ||
+        result.eventDay !== day ||
+        result.checkedInAt === null
+      )
+        throw new Error();
     } catch {
       throw new ApiError(
         502,
@@ -158,11 +181,12 @@ export async function checkIn(id: string): Promise<Registration> {
   const row = preview().registrations.find((r) => r.id === id);
   if (!row || row.status !== "confirmed")
     throw new ApiError(409, "This registration is not eligible for admission.");
-  if (row.checkedInAt !== null)
+  if (row.checkIns[day] !== null)
     throw new ApiError(
       409,
-      "Already checked in. Validate again to see the original arrival.",
+      `Already checked in for Day ${day}. Validate again to see the original arrival.`,
     );
-  row.checkedInAt = Math.floor(Date.now() / 1000);
-  return row;
+  row.checkIns[day] = Math.floor(Date.now() / 1000);
+  row.checkedInAt = row.checkIns[1];
+  return forEventDay(row, day);
 }

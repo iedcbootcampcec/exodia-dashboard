@@ -37,7 +37,11 @@ export default function CheckInView({
 }: {
   reference?: string;
 }) {
-  const { refresh, preview } = useDashboard();
+  const { eventDay } = useDashboard();
+  return <GateDesk key={eventDay} reference={reference} />;
+}
+function GateDesk({ reference }: { reference: string }) {
+  const { refresh, preview, eventDay, setCheckInPending } = useDashboard();
   const [input, setInput] = useState(reference),
     [camera, setCamera] = useState(false),
     [cameraError, setCameraError] = useState("");
@@ -55,36 +59,39 @@ export default function CheckInView({
       readController.current?.abort();
     };
   }, []);
-  const validate = useCallback(async (value: string) => {
-    if (writing.current) return;
-    readController.current?.abort();
-    const ctrl = new AbortController();
-    readController.current = ctrl;
-    const version = ++sequence.current;
-    setCamera(false);
-    setTicket(null);
-    setMessage("");
-    setPhase("validating");
-    try {
-      const row = await api<Registration>("/api/tickets/validate", {
-        method: "POST",
-        body: JSON.stringify({ ticket: value }),
-        signal: ctrl.signal,
-      });
-      if (ctrl.signal.aborted || version !== sequence.current) return;
-      setTicket(row);
-      setPhase(row.checkedInAt === null ? "ready" : "already");
-    } catch (cause) {
-      if (!ctrl.signal.aborted && version === sequence.current) {
-        setPhase("error");
-        setMessage(
-          cause instanceof Error
-            ? cause.message
-            : "Unable to validate this ticket.",
-        );
+  const validate = useCallback(
+    async (value: string) => {
+      if (writing.current) return;
+      readController.current?.abort();
+      const ctrl = new AbortController();
+      readController.current = ctrl;
+      const version = ++sequence.current;
+      setCamera(false);
+      setTicket(null);
+      setMessage("");
+      setPhase("validating");
+      try {
+        const row = await api<Registration>("/api/tickets/validate", {
+          method: "POST",
+          body: JSON.stringify({ ticket: value, day: eventDay }),
+          signal: ctrl.signal,
+        });
+        if (ctrl.signal.aborted || version !== sequence.current) return;
+        setTicket(row);
+        setPhase(row.checkedInAt === null ? "ready" : "already");
+      } catch (cause) {
+        if (!ctrl.signal.aborted && version === sequence.current) {
+          setPhase("error");
+          setMessage(
+            cause instanceof Error
+              ? cause.message
+              : "Unable to validate this ticket.",
+          );
+        }
       }
-    }
-  }, []);
+    },
+    [eventDay],
+  );
   function reset() {
     if (writing.current) return;
     readController.current?.abort();
@@ -97,11 +104,12 @@ export default function CheckInView({
   async function commit() {
     if (writing.current || !ticket || phase !== "ready") return;
     writing.current = true;
+    setCheckInPending(true);
     setPhase("checking");
     try {
       const row = await api<Registration>("/api/check-in", {
         method: "POST",
-        body: JSON.stringify({ registrationId: ticket.id }),
+        body: JSON.stringify({ registrationId: ticket.id, day: eventDay }),
       });
       void refresh();
       if (mounted.current) {
@@ -118,6 +126,7 @@ export default function CheckInView({
       );
     } finally {
       writing.current = false;
+      setCheckInPending(false);
     }
   }
   const busy = phase === "validating" || phase === "checking";
@@ -126,7 +135,7 @@ export default function CheckInView({
       <DashboardUi
         eyebrow="MAKE THE FIRST MOMENT A GOOD ONE."
         title="Gate check-in"
-        description="Scan. Verify. Welcome them to Exodia."
+        description={`Day ${eventDay} attendance. The same ticket is valid on both days.`}
       >
         <Link className={ui.button} href="/registrations">
           <Search size={14} />
@@ -144,12 +153,14 @@ export default function CheckInView({
         <section className={`${ui.panel} ${styles.scanner}`}>
           <div className={styles.sectionHeading}>
             <div>
-              <h2>Ticket scanner</h2>
-              <p>One participant. One pass. One welcome.</p>
+              <h2>Day {eventDay} ticket scanner</h2>
+              <p>
+                One check-in per person each day. Select the gate day above.
+              </p>
             </div>
             <span>
               <i />
-              GATE DESK
+              DAY {eventDay} GATE
             </span>
           </div>
           <QrCamera
@@ -293,14 +304,14 @@ export default function CheckInView({
                       {phase === "success"
                         ? "You’re all set. Welcome!"
                         : phase === "already"
-                          ? "Already checked in"
+                          ? `Already checked in for Day ${eventDay}`
                           : phase === "uncertain"
                             ? "Arrival needs confirmation"
                             : "Ticket couldn’t be validated"}
                     </h3>
                     <p>
                       {phase === "success" || phase === "already"
-                        ? `${phase === "already" ? "Previous arrival" : "Arrival recorded"} · ${dateTime(ticket?.checkedInAt ?? null)} IST`
+                        ? `Day ${eventDay} · ${phase === "already" ? "Previous arrival" : "Arrival recorded"} · ${dateTime(ticket?.checkedInAt ?? null)} IST`
                         : message}
                     </p>
                   </div>
@@ -313,6 +324,16 @@ export default function CheckInView({
                       <p>{ticket.reference}</p>
                     </div>
                     <dl className={styles.details}>
+                      {([1, 2] as const).map((day) => (
+                        <div key={day}>
+                          <dt>Day {day} attendance</dt>
+                          <dd>
+                            {ticket.checkIns[day] === null
+                              ? "Not checked in"
+                              : `${dateTime(ticket.checkIns[day])} IST`}
+                          </dd>
+                        </div>
+                      ))}
                       <div>
                         <dt>College</dt>
                         <dd>{ticket.college}</dd>
@@ -337,7 +358,7 @@ export default function CheckInView({
                     {phase === "ready" && (
                       <p className={styles.eligible}>
                         <BadgeCheck size={15} />
-                        Confirmed registration · Ready for check-in
+                        Confirmed registration · Ready for Day {eventDay}
                       </p>
                     )}
                     {(phase === "ready" || phase === "checking") && (
@@ -353,7 +374,7 @@ export default function CheckInView({
                         )}{" "}
                         {phase === "checking"
                           ? "Recording arrival…"
-                          : "Confirm check-in"}
+                          : `Confirm Day ${eventDay} check-in`}
                       </button>
                     )}
                     {phase === "uncertain" && (
@@ -381,10 +402,10 @@ export default function CheckInView({
           <div className={styles.tip}>
             <ScanLine size={20} />
             <div>
-              <strong>A check-in belongs to one person.</strong>
+              <strong>One ticket. Two days.</strong>
               <p>
-                Confirm the attendee’s identity before recording arrival.
-                Scanning alone does not check them in.
+                Confirm the attendee’s identity and selected day before
+                recording arrival. A Day 1 scan does not prevent entry on Day 2.
               </p>
             </div>
           </div>

@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { useDashboard } from "@/app/components/DashboardProvider";
+import EventDaySelector from "@/app/components/EventDaySelector";
 import styles from "./DashboardShell.module.css";
 const navigation = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
@@ -130,10 +131,6 @@ export default function DashboardShell({
           >
             Visit Exodia website <ArrowUpRight size={14} />
           </a>
-          <div className={styles.signature}>
-            <span>IEDC BOOTCAMP CEC</span>
-            <small>WHERE CURIOSITY BECOMES CREATION</small>
-          </div>
         </div>
       </>
     );
@@ -221,6 +218,7 @@ export default function DashboardShell({
                 : "Exodia 4.0 · All Kerala Technical Learning Gala"}
             </span>
           </div>
+          <EventDaySelector />
           <span className={styles.modeTag}>
             {preview
               ? "SAMPLE DATA"

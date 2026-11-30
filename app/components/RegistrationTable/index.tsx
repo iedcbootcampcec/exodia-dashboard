@@ -39,7 +39,7 @@ export default function RegistrationTable({
   initialStatus?: string;
   initialStack?: string;
 }) {
-  const { data, loading, error, search, setSearch } = useDashboard();
+  const { data, loading, error, search, setSearch, eventDay } = useDashboard();
   const [status, setStatus] = useState(initialStatus),
     [stack, setStack] = useState(initialStack),
     [page, setPage] = useState(1),
@@ -232,7 +232,7 @@ export default function RegistrationTable({
                   <th>{view === "participants" ? "FOOD" : "STATUS"}</th>
                   <th>
                     {view === "participants"
-                      ? "ARRIVAL"
+                      ? `DAY ${eventDay} ARRIVAL`
                       : view === "payments"
                         ? "AMOUNT"
                         : "REGISTERED"}

@@ -5,10 +5,16 @@ import {
   useContext,
   useEffect,
   useRef,
+  useMemo,
   useState,
 } from "react";
 import { api } from "@/app/lib/client";
-import type { Snapshot } from "@/app/lib/domain";
+import {
+  forEventDay,
+  isEventDay,
+  type EventDay,
+  type Snapshot,
+} from "@/app/lib/domain";
 import styles from "./DashboardProvider.module.css";
 type State = {
   data: Snapshot | null;
@@ -19,6 +25,10 @@ type State = {
   mainSite: string;
   search: string;
   setSearch: (value: string) => void;
+  eventDay: EventDay;
+  setEventDay: (day: EventDay) => void;
+  checkInPending: boolean;
+  setCheckInPending: (pending: boolean) => void;
 };
 const Context = createContext<State | null>(null);
 export function useDashboard() {
@@ -35,10 +45,25 @@ export default function DashboardProvider({
   preview: boolean;
   mainSite: string;
 }) {
-  const [data, setData] = useState<Snapshot | null>(null),
+  const [rawData, setData] = useState<Snapshot | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [eventDay, setDay] = useState<EventDay>(1);
+  const [checkInPending, setCheckInPending] = useState(false);
+  const data = useMemo(
+    () =>
+      rawData
+        ? {
+            ...rawData,
+            eventDay,
+            registrations: rawData.registrations.map((row) =>
+              forEventDay(row, eventDay),
+            ),
+          }
+        : null,
+    [rawData, eventDay],
+  );
   const controller = useRef<AbortController | null>(null);
   const refresh = useCallback(async () => {
     controller.current?.abort();
@@ -64,7 +89,15 @@ export default function DashboardProvider({
     }
   }, []);
   useEffect(() => {
-    const initial = setTimeout(() => void refresh(), 0);
+    const initial = setTimeout(() => {
+      try {
+        const saved = Number(sessionStorage.getItem("exodia-attendance-day"));
+        if (isEventDay(saved)) setDay(saved);
+      } catch {
+        /* Gate selection works when browser storage is unavailable. */
+      }
+      void refresh();
+    }, 0);
     return () => {
       clearTimeout(initial);
       controller.current?.abort();
@@ -81,6 +114,18 @@ export default function DashboardProvider({
         mainSite,
         search,
         setSearch,
+        eventDay,
+        setEventDay: (day) => {
+          if (checkInPending) return;
+          setDay(day);
+          try {
+            sessionStorage.setItem("exodia-attendance-day", String(day));
+          } catch {
+            /* Browser storage is optional. */
+          }
+        },
+        checkInPending,
+        setCheckInPending,
       }}
     >
       {error && (
