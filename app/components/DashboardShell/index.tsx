@@ -26,6 +26,7 @@ const navigation = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/registrations", label: "Registrations", icon: ClipboardList },
   { href: "/participants", label: "Participants", icon: Users },
+  { href: "/campus-ambassadors", label: "Campus ambassadors", icon: Sparkles },
   { href: "/stacks", label: "Learning stacks", icon: Layers3 },
   { href: "/payments", label: "Payments", icon: CreditCard },
   { href: "/check-in", label: "Gate check-in", icon: ScanLine },
