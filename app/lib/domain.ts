@@ -5,7 +5,11 @@ export function isEventDay(value: unknown): value is EventDay {
   return value === 1 || value === 2;
 }
 export type RegistrationStatus =
-  "confirmed" | "pending_payment" | "expired" | "paid_exception" | "refunded";
+  | "confirmed"
+  | "pending_payment"
+  | "expired"
+  | "paid_exception"
+  | "refunded";
 export type Registration = {
   id: string;
   reference: string;
@@ -132,15 +136,20 @@ export function filterRegistrations(
       ),
   );
 }
-export function parseTicket(input: string, site = "https://exodiacec.in") {
+export function parseTicket(input: string, site = "https://exodiacec.live") {
   const value = input.trim();
   if (/^EX4-[A-F0-9]{16}$/i.test(value))
     return { reference: value.toUpperCase() };
   if (/^[a-f0-9]{64}$/i.test(value)) return { token: value.toLowerCase() };
   try {
     const url = new URL(value, site);
+    const ticketOrigins = [
+      new URL(site).origin,
+      "https://exodia-4-0.vercel.app",
+      "https://exodiacec.live",
+    ];
     if (
-      url.origin !== new URL(site).origin ||
+      !ticketOrigins.includes(url.origin) ||
       url.pathname !== "/ticket" ||
       url.search
     )

@@ -14,7 +14,7 @@ function preview() {
 // Calls the main website's Worker and existing D1 binding, never the account API.
 export async function workerRequest(path: string, init: RequestInit = {}) {
   const base = new URL(
-    process.env.EXODIA_ADMIN_API_BASE_URL || "https://api.exodiacec.in",
+    process.env.EXODIA_ADMIN_API_BASE_URL || "https://api.exodiacec.live",
   );
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(base.hostname);
   if (

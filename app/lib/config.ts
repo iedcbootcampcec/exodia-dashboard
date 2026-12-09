@@ -5,4 +5,4 @@ export function dataMode() {
     throw new Error("EXODIA_DATA_MODE must be live or preview.");
   return value;
 }
-export const mainSite = process.env.MAIN_SITE_URL || "https://exodiacec.in";
+export const mainSite = process.env.MAIN_SITE_URL || "https://exodiacec.live";
