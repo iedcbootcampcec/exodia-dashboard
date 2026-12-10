@@ -70,8 +70,13 @@
   max-width: 330px;
   overflow-wrap: anywhere;
 }
-.table strong {
+.applicant {
+  padding: 0;
+  color: var(--color-lavender);
   font-weight: 500;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .table small {
   display: block;
@@ -83,15 +88,68 @@
   display: block;
   color: var(--color-lavender);
 }
-.table summary {
-  color: var(--color-lavender);
-  cursor: pointer;
-  min-height: 32px;
+.responsePreview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-muted);
 }
-.table details p {
-  white-space: pre-wrap;
-  padding-top: 8px;
+.responseDialog {
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
   color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.responseDialog::backdrop {
+  background: color-mix(in srgb, var(--color-background) 78%, transparent);
+}
+.dialogHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.dialogHeader h2 {
+  font-size: 1.35rem;
+}
+.responseDialog h3 {
+  font-size: 0.95rem;
+}
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+  padding-block: 1rem;
+  margin: 0.75rem 0 1.25rem;
+  border-block: 1px solid var(--color-border);
+  font-size: 0.8rem;
+}
+.details dt {
+  color: var(--color-muted);
+  margin-bottom: 0.25rem;
+}
+.details dd {
+  margin: 0;
+}
+.details a {
+  color: var(--color-lavender);
+}
+.fullResponse {
+  margin-top: 0.65rem;
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+.dialogActions {
+  margin-top: 1.25rem;
+}
+.deleteButton {
+  color: var(--color-error);
 }
 .pagination {
   padding: 22px;
@@ -104,4 +162,44 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+.management {
+  display: grid;
+  gap: 0.75rem;
+  padding: 20px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.8rem;
+}
+.management h2 {
+  font-size: 1rem;
+}
+.management p {
+  color: var(--color-muted);
+}
+.management .managementError {
+  color: var(--color-error);
+}
+.managementKey {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 24rem;
+}
+.managementKey input {
+  min-height: 38px;
+  min-width: 0;
+  padding: 0.6rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+.modeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.management button:disabled,
+.responseDialog button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }

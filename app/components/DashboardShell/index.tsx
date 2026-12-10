@@ -32,6 +32,8 @@ const navigation = [
   { href: "/check-in", label: "Gate check-in", icon: ScanLine },
   { href: "/exports", label: "Exports", icon: Download },
 ];
+const attendancePages = new Set(["/", "/participants", "/stacks", "/check-in"]);
+
 export default function DashboardShell({
   children,
 }: {
@@ -55,6 +57,8 @@ export default function DashboardShell({
     navigation.find((n) =>
       n.href === "/" ? pathname === "/" : pathname.startsWith(n.href),
     )?.label ?? "Registration details";
+  const showAttendanceDay =
+    attendancePages.has(pathname) || /^\/registrations\/[^/]+$/.test(pathname);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (
@@ -219,7 +223,7 @@ export default function DashboardShell({
                 : "Exodia 4.0 · All Kerala Technical Learning Gala"}
             </span>
           </div>
-          <EventDaySelector />
+          {showAttendanceDay && <EventDaySelector />}
           <span className={styles.modeTag}>
             {preview
               ? "SAMPLE DATA"

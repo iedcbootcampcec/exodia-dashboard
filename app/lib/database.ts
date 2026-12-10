@@ -60,6 +60,11 @@ export async function workerRequest(path: string, init: RequestInit = {}) {
     } catch {
       /* Show a bounded generic failure. */
     }
+    if (
+      response.status === 403 &&
+      payload.error === "The organizer management key is incorrect."
+    )
+      throw new ApiError(403, payload.error);
     if (response.status === 401 || response.status === 403)
       throw new ApiError(
         502,

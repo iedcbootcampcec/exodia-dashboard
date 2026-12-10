@@ -96,7 +96,7 @@ export default function StacksView() {
                       <dd>{stack.held}</dd>
                     </div>
                     <div>
-                      <dt>Checked in</dt>
+                      <dt>Checked in · Day {data.eventDay}</dt>
                       <dd>
                         {confirmed.filter((r) => r.checkedInAt !== null).length}
                       </dd>
