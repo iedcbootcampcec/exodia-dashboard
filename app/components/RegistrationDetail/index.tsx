@@ -18,6 +18,7 @@ import DashboardUi, {
   ui,
 } from "@/app/components/DashboardUi";
 import { useDashboard } from "@/app/components/DashboardProvider";
+import RegistrationCancellation from "@/app/components/RegistrationCancellation";
 import { dateTime, initials, money } from "@/app/lib/domain";
 import styles from "./RegistrationDetail.module.css";
 export default function RegistrationDetail({ id }: { id: string }) {
@@ -102,6 +103,7 @@ export default function RegistrationDetail({ id }: { id: string }) {
           </Link>
         )}
       </DashboardUi>
+      <RegistrationCancellation row={row} key={row.id} />
       <section className={`${ui.panel} ${styles.identity}`}>
         <span className={styles.avatar}>{initials(row.name)}</span>
         <div>

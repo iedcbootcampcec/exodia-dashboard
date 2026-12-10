@@ -31,6 +31,7 @@ const navigation = [
   { href: "/payments", label: "Payments", icon: CreditCard },
   { href: "/check-in", label: "Gate check-in", icon: ScanLine },
   { href: "/exports", label: "Exports", icon: Download },
+  { href: "/dashboard-users", label: "Approved users", icon: Users },
 ];
 const attendancePages = new Set(["/", "/participants", "/stacks", "/check-in"]);
 
@@ -52,7 +53,14 @@ export default function DashboardShell({
     mainSite,
     search,
     setSearch,
+    identity,
   } = useDashboard();
+  const visibleNavigation =
+    identity.role === "admin"
+      ? navigation
+      : navigation.filter(
+          ({ href }) => href === "/registrations" || href === "/check-in",
+        );
   const title =
     navigation.find((n) =>
       n.href === "/" ? pathname === "/" : pathname.startsWith(n.href),
@@ -79,7 +87,7 @@ export default function DashboardShell({
       <>
         <div className={styles.brandRow}>
           <Link
-            href="/"
+            href={identity.role === "admin" ? "/" : "/registrations"}
             className={styles.brand}
             aria-label="Exodia overview"
             onClick={() => dialog.current?.close()}
@@ -101,7 +109,7 @@ export default function DashboardShell({
         </div>
         <div className={styles.navCaption}>WORKSPACE</div>
         <nav aria-label="Main navigation">
-          {navigation.map((n) => {
+          {visibleNavigation.map((n) => {
             const active =
               n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
             return (
@@ -208,9 +216,15 @@ export default function DashboardShell({
             >
               <RefreshCw size={16} className={loading ? styles.spinning : ""} />
             </button>
-            <div className={styles.avatar} title="Exodia organizer">
-              EX
-            </div>
+            <a
+              className={styles.iconButton}
+              href="/cdn-cgi/access/logout"
+              title={`Sign out ${identity.email}`}
+              aria-label="Sign out"
+            >
+              <ArrowUpRight size={14} />
+              {identity.role === "admin" ? "Admin" : "Staff"}
+            </a>
           </div>
         </header>
         <div className={styles.modeBar}>
@@ -224,11 +238,13 @@ export default function DashboardShell({
             </span>
           </div>
           {showAttendanceDay && <EventDaySelector />}
-          <span className={styles.modeTag}>
-            {preview
-              ? "SAMPLE DATA"
-              : `${data?.paymentMode.toUpperCase() ?? "…"} PAYMENTS`}
-          </span>
+          {identity.role === "admin" && (
+            <span className={styles.modeTag}>
+              {preview
+                ? "SAMPLE DATA"
+                : `${data?.paymentMode.toUpperCase() ?? "…"} PAYMENTS`}
+            </span>
+          )}
         </div>
         <main id="main-content" className={styles.content}>
           {children}

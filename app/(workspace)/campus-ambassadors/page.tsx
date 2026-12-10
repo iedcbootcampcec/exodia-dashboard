@@ -1,8 +1,10 @@
 import DashboardUi from "@/app/components/DashboardUi";
+import { requireDashboardPage } from "@/app/lib/dashboard-auth";
 import CampusAmbassadorsView from "@/app/components/CampusAmbassadorsView";
 
 export const metadata = { title: "Campus ambassadors" };
-export default function CampusAmbassadorsPage() {
+export default async function CampusAmbassadorsPage() {
+  await requireDashboardPage(true);
   return (
     <>
       <DashboardUi

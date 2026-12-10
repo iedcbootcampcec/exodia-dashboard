@@ -7,6 +7,7 @@ import {
   Download,
   FileSpreadsheet,
   ScanLine,
+  Sparkles,
   Users,
   UtensilsCrossed,
 } from "lucide-react";
@@ -165,6 +166,21 @@ export default function ExportsView() {
             </button>
           </section>
         ))}
+        <section className={`${ui.panel} ${styles.export}`}>
+          <div className={styles.icon}>
+            <Sparkles size={23} strokeWidth={1.5} />
+          </div>
+          <h2>Campus ambassadors</h2>
+          <p>All applications, including contact details and responses.</p>
+          <div className={styles.exportMeta}>
+            <span>All applications</span>
+            <span>CSV</span>
+          </div>
+          <a className={ui.button} href="/api/campus-ambassadors/export">
+            <Download size={14} />
+            Download CSV
+          </a>
+        </section>
       </div>
       <p className={styles.note}>
         Exports use the complete loaded list for the selected scope. To export a

@@ -1,0 +1,38 @@
+.panel {
+  padding: 1.25rem;
+  display: grid;
+  gap: 1rem;
+}
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.form label {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.form label:first-child {
+  flex: 1 1 15rem;
+}
+.users {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.users li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.users li span:not(:first-child) {
+  color: var(--color-muted);
+}
+.error {
+  color: var(--color-error);
+}

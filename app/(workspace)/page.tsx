@@ -1,4 +1,6 @@
 import Overview from "@/app/components/Overview";
-export default function Page() {
+import { requireDashboardPage } from "@/app/lib/dashboard-auth";
+export default async function Page() {
+  await requireDashboardPage(true);
   return <Overview />;
 }

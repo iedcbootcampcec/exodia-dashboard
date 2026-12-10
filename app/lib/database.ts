@@ -1,4 +1,5 @@
 import "server-only";
+import { headers } from "next/headers";
 import { dataMode } from "@/app/lib/config";
 import { assertRegistration, assertSnapshot } from "@/app/lib/contracts";
 import type { Registration, Snapshot } from "@/app/lib/domain";
@@ -34,6 +35,9 @@ export async function workerRequest(path: string, init: RequestInit = {}) {
     );
   if (!path.startsWith("/api/admin/") || path.includes(".."))
     throw new ApiError(400, "Invalid Worker operation.");
+  const identity = (await headers()).get("Cf-Access-Jwt-Assertion");
+  if (!identity || identity.length > 8192)
+    throw new ApiError(401, "Sign in through Cloudflare Access to continue.");
   let response: Response;
   try {
     response = await fetch(base.origin + path, {
@@ -44,6 +48,7 @@ export async function workerRequest(path: string, init: RequestInit = {}) {
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${token}`,
+        "X-Exodia-Access": identity,
         ...(init.body ? { "Content-Type": "application/json" } : {}),
       },
     });
@@ -65,7 +70,10 @@ export async function workerRequest(path: string, init: RequestInit = {}) {
       payload.error === "The organizer management key is incorrect."
     )
       throw new ApiError(403, payload.error);
-    if (response.status === 401 || response.status === 403)
+    if (
+      response.status === 401 &&
+      payload.error === "Invalid dashboard service token."
+    )
       throw new ApiError(
         502,
         "The Worker service token does not match the dashboard configuration.",

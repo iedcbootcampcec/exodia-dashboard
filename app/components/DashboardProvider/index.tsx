@@ -17,6 +17,7 @@ import {
 } from "@/app/lib/domain";
 import styles from "./DashboardProvider.module.css";
 type State = {
+  identity: { email: string; role: "admin" | "staff" };
   data: Snapshot | null;
   loading: boolean;
   error: string;
@@ -40,10 +41,12 @@ export default function DashboardProvider({
   children,
   preview,
   mainSite,
+  identity,
 }: {
   children: React.ReactNode;
   preview: boolean;
   mainSite: string;
+  identity: State["identity"];
 }) {
   const [rawData, setData] = useState<Snapshot | null>(null),
     [loading, setLoading] = useState(true),
@@ -106,6 +109,7 @@ export default function DashboardProvider({
   return (
     <Context.Provider
       value={{
+        identity,
         data,
         loading,
         error,

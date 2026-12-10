@@ -39,7 +39,9 @@ export default function RegistrationTable({
   initialStatus?: string;
   initialStack?: string;
 }) {
-  const { data, loading, error, search, setSearch, eventDay } = useDashboard();
+  const { data, loading, error, search, setSearch, eventDay, identity } =
+    useDashboard();
+  const canManage = identity.role === "admin";
   const [status, setStatus] = useState(initialStatus),
     [stack, setStack] = useState(initialStack),
     [page, setPage] = useState(1),
@@ -171,19 +173,21 @@ export default function RegistrationTable({
                   <option value="name">Name A–Z</option>
                 </select>
               </label>
-              <button
-                disabled={!rows.length || !!error || loading}
-                className={`${ui.button} ${ui.small}`}
-                onClick={() =>
-                  downloadCsv(
-                    makeCsv(selection.length ? selection : rows, view),
-                    `exodia-${data.preview ? "sample-" : ""}${data.paymentMode}-${view}.csv`,
-                  )
-                }
-              >
-                <Download size={12} />
-                {selection.length ? "Export selected" : "Export matching"}
-              </button>
+              {canManage && (
+                <button
+                  disabled={!rows.length || !!error || loading}
+                  className={`${ui.button} ${ui.small}`}
+                  onClick={() =>
+                    downloadCsv(
+                      makeCsv(selection.length ? selection : rows, view),
+                      `exodia-${data.preview ? "sample-" : ""}${data.paymentMode}-${view}.csv`,
+                    )
+                  }
+                >
+                  <Download size={12} />
+                  {selection.length ? "Export selected" : "Export matching"}
+                </button>
+              )}
             </div>
           </div>
         </>
@@ -207,7 +211,7 @@ export default function RegistrationTable({
               </caption>
               <thead>
                 <tr>
-                  {!compact && (
+                  {!compact && canManage && (
                     <th className={styles.checkbox}>
                       <input
                         type="checkbox"
@@ -237,15 +241,17 @@ export default function RegistrationTable({
                         ? "AMOUNT"
                         : "REGISTERED"}
                   </th>
-                  <th>
-                    <span className={styles.srOnly}>Open details</span>
-                  </th>
+                  {canManage && (
+                    <th>
+                      <span className={styles.srOnly}>Open details</span>
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
                 {visible.map((row) => (
                   <tr key={row.id}>
-                    {!compact && (
+                    {!compact && canManage && (
                       <td className={styles.checkbox}>
                         <input
                           type="checkbox"
@@ -261,24 +267,33 @@ export default function RegistrationTable({
                       </td>
                     )}
                     <td>
-                      <Link
-                        href={`/registrations/${row.id}`}
-                        className={styles.person}
-                      >
-                        <span
-                          className={`${styles.initial} ${styles[row.stackId.replaceAll("-", "")]}`}
+                      {canManage ? (
+                        <Link
+                          href={`/registrations/${row.id}`}
+                          className={styles.person}
                         >
-                          {initials(row.name)}
+                          <span
+                            className={`${styles.initial} ${styles[row.stackId.replaceAll("-", "")]}`}
+                          >
+                            {initials(row.name)}
+                          </span>
+                          <span>
+                            <strong>{row.name}</strong>
+                            <small>
+                              {view === "participants"
+                                ? row.college
+                                : row.reference}
+                            </small>
+                          </span>
+                        </Link>
+                      ) : (
+                        <span className={styles.person}>
+                          <span>
+                            <strong>{row.name}</strong>
+                            <small>{row.reference}</small>
+                          </span>
                         </span>
-                        <span>
-                          <strong>{row.name}</strong>
-                          <small>
-                            {view === "participants"
-                              ? row.college
-                              : row.reference}
-                          </small>
-                        </span>
-                      </Link>
+                      )}
                     </td>
                     <td>
                       {view === "payments" ? (
@@ -324,15 +339,17 @@ export default function RegistrationTable({
                         </span>
                       )}
                     </td>
-                    <td>
-                      <Link
-                        className={styles.open}
-                        href={`/registrations/${row.id}`}
-                        aria-label={`View ${row.name}, ${row.reference}`}
-                      >
-                        <ArrowUpRight size={14} />
-                      </Link>
-                    </td>
+                    {canManage && (
+                      <td>
+                        <Link
+                          className={styles.open}
+                          href={`/registrations/${row.id}`}
+                          aria-label={`View ${row.name}, ${row.reference}`}
+                        >
+                          <ArrowUpRight size={14} />
+                        </Link>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

@@ -1,7 +1,9 @@
 import DashboardUi, { ui } from "@/app/components/DashboardUi";
+import { requireDashboardPage } from "@/app/lib/dashboard-auth";
 import RegistrationTable from "@/app/components/RegistrationTable";
 export const metadata = { title: "Participants" };
-export default function Page() {
+export default async function Page() {
+  await requireDashboardPage(true);
   return (
     <>
       <DashboardUi

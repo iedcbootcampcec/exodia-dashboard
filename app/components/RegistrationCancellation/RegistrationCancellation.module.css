@@ -1,0 +1,45 @@
+.panel {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.panel h2 {
+  font-size: 1rem;
+}
+.panel form,
+.panel label {
+  display: grid;
+  gap: 0.75rem;
+}
+.panel form {
+  justify-items: start;
+}
+.panel label {
+  width: min(100%, 32rem);
+}
+.panel textarea {
+  width: 100%;
+  min-height: 5rem;
+  resize: vertical;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 0.6rem;
+}
+.panel p {
+  color: var(--color-muted);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.panel .error,
+.danger {
+  color: var(--color-error);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}

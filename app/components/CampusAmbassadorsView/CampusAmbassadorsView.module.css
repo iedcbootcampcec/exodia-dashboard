@@ -179,20 +179,6 @@
 .management .managementError {
   color: var(--color-error);
 }
-.managementKey {
-  display: grid;
-  gap: 0.5rem;
-  max-width: 24rem;
-}
-.managementKey input {
-  min-height: 38px;
-  min-width: 0;
-  padding: 0.6rem;
-  background: var(--color-background);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-}
 .modeActions {
   display: flex;
   flex-wrap: wrap;

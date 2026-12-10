@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RefreshCw, Search, Users } from "lucide-react";
+import { Download, RefreshCw, Search, Users } from "lucide-react";
 import { api } from "@/app/lib/client";
 import { useDashboard } from "@/app/components/DashboardProvider";
 import { ui } from "@/app/components/DashboardUi";
@@ -43,7 +43,6 @@ export default function CampusAmbassadorsView() {
   const [error, setError] = useState("");
   const [mode, setMode] = useState<boolean | null>(null);
   const [managementEnabled, setManagementEnabled] = useState(false);
-  const [managementKey, setManagementKey] = useState("");
   const [changing, setChanging] = useState(false);
   const [managementError, setManagementError] = useState("");
   const [managementMessage, setManagementMessage] = useState("");
@@ -125,7 +124,7 @@ export default function CampusAmbassadorsView() {
     try {
       const { ambassadorOnly } = await api<LaunchMode>("/api/launch-mode", {
         method: "PUT",
-        body: JSON.stringify({ ambassadorOnly: nextMode, managementKey }),
+        body: JSON.stringify({ ambassadorOnly: nextMode }),
       });
       setMode(ambassadorOnly);
       setManagementMessage(`Website mode set to ${label}.`);
@@ -150,7 +149,7 @@ export default function CampusAmbassadorsView() {
     try {
       await api("/api/campus-ambassadors", {
         method: "DELETE",
-        body: JSON.stringify({ id: row.id, email: row.email, managementKey }),
+        body: JSON.stringify({ id: row.id, email: row.email }),
       });
       setManagementMessage(`Deleted the application for ${row.email}.`);
       await load();
@@ -165,8 +164,7 @@ export default function CampusAmbassadorsView() {
     }
   }
 
-  const canMakeChanges =
-    managementEnabled && /^[a-f0-9]{64}$/i.test(managementKey) && !changing;
+  const canMakeChanges = managementEnabled && !changing;
 
   return (
     <section
@@ -189,16 +187,6 @@ export default function CampusAmbassadorsView() {
         </p>
         {managementEnabled && (
           <>
-            <label className={styles.managementKey}>
-              Organizer management key
-              <input
-                type="password"
-                autoComplete="off"
-                maxLength={64}
-                value={managementKey}
-                onChange={(event) => setManagementKey(event.target.value)}
-              />
-            </label>
             <div className={styles.modeActions}>
               <button
                 className={ui.button}
@@ -220,10 +208,7 @@ export default function CampusAmbassadorsView() {
           </>
         )}
         {!preview && mode !== null && !managementEnabled && (
-          <p>
-            Set the organizer management key to change modes or delete
-            submissions.
-          </p>
+          <p>Website mode changes and application deletion are unavailable.</p>
         )}
         {managementError && (
           <p className={styles.managementError} role="alert">
@@ -262,6 +247,15 @@ export default function CampusAmbassadorsView() {
         >
           <RefreshCw size={14} aria-hidden="true" /> Refresh applications
         </button>
+        {!preview && (
+          <a
+            className={ui.button}
+            href={`/api/campus-ambassadors/export?${new URLSearchParams({ search: query })}`}
+          >
+            <Download size={14} aria-hidden="true" />{" "}
+            {query ? "Export matching CSV" : "Export applications CSV"}
+          </a>
+        )}
         <a
           className={ui.textLink}
           href={`${mainSite.replace(/\/$/, "")}/campus-ambassadors`}
