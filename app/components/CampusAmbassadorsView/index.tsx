@@ -16,8 +16,14 @@ type Application = {
   year: string;
   motivation: string;
   createdAt: number;
+  ambassadorCode?: string | null;
+  paidReferrals?: number;
 };
-type Page = { applications: Application[]; nextCursor: string | null };
+type Page = {
+  applications: Application[];
+  nextCursor: string | null;
+  paymentMode?: "test" | "live";
+};
 type LaunchMode = { ambassadorOnly: boolean };
 type LaunchModeStatus = LaunchMode & { managementEnabled: boolean };
 
@@ -77,6 +83,7 @@ export default function CampusAmbassadorsView() {
                 ]
               : result.applications,
             nextCursor: result.nextCursor,
+            paymentMode: result.paymentMode,
           }));
       } catch (cause) {
         if (!ctrl.signal.aborted)
@@ -230,7 +237,7 @@ export default function CampusAmbassadorsView() {
           <Search size={16} aria-hidden="true" />
           <input
             aria-label="Search campus ambassador applications"
-            placeholder="Name, email, phone or college…"
+            placeholder="Name, email, phone, college or code…"
             maxLength={120}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -287,7 +294,7 @@ export default function CampusAmbassadorsView() {
           <h3>{query ? "No matching applications" : "No applications yet"}</h3>
           <p>
             {query
-              ? "Try another name, email, phone number or college."
+              ? "Try another name, email, phone number, college or code."
               : "Campus ambassador applications will appear here after students submit the form."}
           </p>
         </div>
@@ -309,6 +316,7 @@ export default function CampusAmbassadorsView() {
                   <th scope="col">Applicant</th>
                   <th scope="col">College</th>
                   <th scope="col">Contact</th>
+                  <th scope="col">Ambassador code</th>
                   <th scope="col">Motivation</th>
                 </tr>
               </thead>
@@ -339,6 +347,16 @@ export default function CampusAmbassadorsView() {
                     <td>
                       <a href={`mailto:${row.email}`}>{row.email}</a>
                       <a href={`tel:${row.phone}`}>{row.phone}</a>
+                    </td>
+                    <td>
+                      <strong>{row.ambassadorCode ?? "—"}</strong>
+                      {row.paidReferrals !== undefined && (
+                        <small>
+                          {row.paidReferrals} paid
+                          {page.paymentMode === "test" ? " test" : ""}{" "}
+                          registration{row.paidReferrals === 1 ? "" : "s"}
+                        </small>
+                      )}
                     </td>
                     <td>
                       <p className={styles.responsePreview}>{row.motivation}</p>
