@@ -88,6 +88,20 @@
   display: block;
   color: var(--color-lavender);
 }
+.table td.emailDelivery {
+  min-width: 145px;
+}
+.emailStatus {
+  font-weight: 500;
+}
+.table .emailButton {
+  margin-top: 8px;
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+.table small.emailError {
+  color: var(--color-error);
+}
 .responsePreview {
   display: -webkit-box;
   overflow: hidden;

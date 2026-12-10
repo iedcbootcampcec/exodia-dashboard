@@ -34,3 +34,19 @@ export async function DELETE(request: Request) {
     return failure(error);
   }
 }
+
+export async function POST(request: Request) {
+  try {
+    sameOrigin(request);
+    if (dataMode() === "preview")
+      throw new ApiError(403, "Code emails cannot be sent in preview.");
+    const { id, emailDeliveryId } = await readJson(request);
+    const response = await workerRequest("/api/admin/campus-ambassadors", {
+      method: "POST",
+      body: JSON.stringify({ id, emailDeliveryId }),
+    });
+    return json(await response.json());
+  } catch (error) {
+    return failure(error);
+  }
+}

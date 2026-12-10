@@ -7,7 +7,12 @@ import { useDashboard } from "@/app/components/DashboardProvider";
 import { ui } from "@/app/components/DashboardUi";
 import styles from "./CampusAmbassadorsView.module.css";
 
-type Application = {
+type EmailDelivery = {
+  emailStatus: "queued" | "sending" | "sent" | "expired" | "review" | null;
+  emailDeliveryId: string | null;
+  emailSentAt: number | null;
+};
+type Application = Partial<EmailDelivery> & {
   id: string;
   name: string;
   email: string;
@@ -31,6 +36,18 @@ const submissionDate = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium",
   timeZone: "Asia/Kolkata",
 });
+const emailDate = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Kolkata",
+});
+const emailLabels = {
+  queued: "Queued",
+  sending: "Sending",
+  sent: "Sent",
+  expired: "Send expired",
+  review: "Needs review",
+};
 
 function studyYear(year: string) {
   if (year === "pg") return "Postgraduate";
@@ -53,6 +70,11 @@ export default function CampusAmbassadorsView() {
   const [managementError, setManagementError] = useState("");
   const [managementMessage, setManagementMessage] = useState("");
   const [selected, setSelected] = useState<Application | null>(null);
+  const [resendingEmail, setResendingEmail] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<{
+    id: string;
+    message: string;
+  } | null>(null);
   const responseDialog = useRef<HTMLDialogElement>(null);
   const controller = useRef<AbortController | null>(null);
   const load = useCallback(
@@ -172,6 +194,37 @@ export default function CampusAmbassadorsView() {
   }
 
   const canMakeChanges = managementEnabled && !changing;
+
+  async function sendCodeEmail(row: Application) {
+    if (resendingEmail || row.emailDeliveryId === undefined) return;
+    setResendingEmail(row.id);
+    setEmailError(null);
+    try {
+      const delivery = await api<EmailDelivery>("/api/campus-ambassadors", {
+        method: "POST",
+        body: JSON.stringify({
+          id: row.id,
+          emailDeliveryId: row.emailDeliveryId,
+        }),
+      });
+      setPage((current) => ({
+        ...current,
+        applications: current.applications.map((item) =>
+          item.id === row.id ? { ...item, ...delivery } : item,
+        ),
+      }));
+    } catch (cause) {
+      setEmailError({
+        id: row.id,
+        message:
+          cause instanceof Error
+            ? cause.message
+            : "Could not send the code email.",
+      });
+    } finally {
+      setResendingEmail(null);
+    }
+  }
 
   return (
     <section
@@ -317,6 +370,7 @@ export default function CampusAmbassadorsView() {
                   <th scope="col">College</th>
                   <th scope="col">Contact</th>
                   <th scope="col">Ambassador code</th>
+                  <th scope="col">Code email</th>
                   <th scope="col">Motivation</th>
                 </tr>
               </thead>
@@ -355,6 +409,46 @@ export default function CampusAmbassadorsView() {
                           {row.paidReferrals} paid
                           {page.paymentMode === "test" ? " test" : ""}{" "}
                           registration{row.paidReferrals === 1 ? "" : "s"}
+                        </small>
+                      )}
+                    </td>
+                    <td className={styles.emailDelivery}>
+                      <span className={styles.emailStatus} role="status">
+                        {resendingEmail === row.id
+                          ? "Sending…"
+                          : row.emailStatus
+                            ? emailLabels[row.emailStatus]
+                            : row.emailStatus === null
+                              ? "Not sent"
+                              : "Unavailable"}
+                      </span>
+                      {row.emailStatus === "sent" &&
+                        row.emailSentAt != null && (
+                          <small title="Accepted by the email provider">
+                            {emailDate.format(row.emailSentAt * 1000)} IST
+                          </small>
+                        )}
+                      {row.ambassadorCode &&
+                        row.emailDeliveryId !== undefined && (
+                          <button
+                            className={`${ui.button} ${styles.emailButton}`}
+                            type="button"
+                            aria-label={`${row.emailDeliveryId === null ? "Send" : "Resend"} code email to ${row.name}`}
+                            disabled={
+                              resendingEmail !== null ||
+                              row.emailStatus === "queued" ||
+                              row.emailStatus === "sending"
+                            }
+                            onClick={() => void sendCodeEmail(row)}
+                          >
+                            {row.emailDeliveryId === null
+                              ? "Send code email"
+                              : "Resend code email"}
+                          </button>
+                        )}
+                      {emailError?.id === row.id && (
+                        <small className={styles.emailError} role="alert">
+                          {emailError.message}
                         </small>
                       )}
                     </td>
