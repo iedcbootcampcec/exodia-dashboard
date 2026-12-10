@@ -12,6 +12,10 @@ export default function SignInPage() {
       <a className={ui.button} href="https://dash.exodiacec.live/">
         Open organizer dashboard
       </a>
+      <p>
+        <a href="/cdn-cgi/access/logout">Sign out of Cloudflare Access</a> to
+        use a different email or start a fresh session.
+      </p>
     </main>
   );
 }

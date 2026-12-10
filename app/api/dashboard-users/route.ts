@@ -7,14 +7,14 @@ export function GET(request: Request) {
   return proxyGet(request, "dashboard-users");
 }
 
-export async function POST(request: Request) {
+async function mutate(request: Request) {
   try {
     sameOrigin(request);
     if (dataMode() === "preview")
       throw new ApiError(403, "User changes are disabled in preview.");
     const { email, role } = await readJson(request);
     const response = await workerRequest("/api/admin/dashboard-users", {
-      method: "POST",
+      method: request.method,
       body: JSON.stringify({ email, role }),
     });
     return json(await response.json());
@@ -22,3 +22,5 @@ export async function POST(request: Request) {
     return failure(error);
   }
 }
+
+export { mutate as POST, mutate as PATCH, mutate as DELETE };

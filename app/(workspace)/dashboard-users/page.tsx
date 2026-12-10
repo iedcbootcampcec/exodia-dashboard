@@ -14,7 +14,7 @@ export default async function DashboardUsersPage() {
     <>
       <DashboardUi
         title="Approved users"
-        description="Add the email addresses that can sign in through Cloudflare Access."
+        description="Approve email addresses, assign roles, and remove dashboard access."
       />
       <ApprovedUsers initialUsers={initial.users} />
     </>
